@@ -30,7 +30,18 @@ def build_parser() -> argparse.ArgumentParser:
         help="Let any signed-in student subscribe (needed for channels that hide members)",
     )
 
-    sub.add_parser("sync", help="Fetch new messages from all enabled groups")
+    sync = sub.add_parser(
+        "sync", help="Fetch new messages from all enabled groups, then parse them"
+    )
+    sync.add_argument("--no-parse", action="store_true", help="Only fetch; skip parsing")
+
+    tp = sub.add_parser("test-parse", help="Print the parsed JSON for a message text file")
+    tp.add_argument("file", help="Text file with one message (e.g. tests/fixtures/messages/x.txt)")
+    tp.add_argument("--posted-at", help="ISO datetime the message was posted (default: now)")
+    tp.add_argument("--company", action="append", default=[], help="A known company (repeatable)")
+
+    rp = sub.add_parser("reparse", help="Re-run the parser on stored messages after rules improve")
+    rp.add_argument("--since", default="30d", help="How far back, e.g. 30d, 12h (default 30d)")
     return p
 
 
@@ -43,6 +54,8 @@ def main(argv: list[str] | None = None) -> int:
         "list-chats": cli.cmd_list_chats,
         "add-group": cli.cmd_add_group,
         "sync": cli.cmd_sync,
+        "test-parse": cli.cmd_test_parse,
+        "reparse": cli.cmd_reparse,
     }[args.command]
     return handler(args)
 

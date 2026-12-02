@@ -1,0 +1,29 @@
+{
+  "_input": {
+    "posted_at": "2026-12-01T10:00:00+05:30",
+    "links": [
+      {
+        "url": "https://forms.gle/synthetic08",
+        "text": "https://forms.gle/synthetic08",
+        "source": "entity"
+      }
+    ]
+  },
+  "kind": "opportunity",
+  "company": "Kestrel Labs",
+  "role": "Data Analyst Intern",
+  "compensation": "30k/month",
+  "min_cgpa": 8.0,
+  "departments": [
+    "AIDS",
+    "CSE",
+    "ISE"
+  ],
+  "batches": [
+    2027
+  ],
+  "max_active_backlogs": 0,
+  "allow_history_of_backlogs": false,
+  "gender": "female",
+  "deadline": "2026-12-02T23:59:00+05:30"
+}

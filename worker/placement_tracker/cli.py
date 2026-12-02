@@ -202,10 +202,10 @@ async def _add_group(chat_id: int, slug: str, group_type: str, require_membershi
 
 def cmd_sync(args: argparse.Namespace) -> int:
     setup_logging()
-    return _run(_sync())
+    return _run(_sync(parse=not args.no_parse))
 
 
-async def _sync() -> int:
+async def _sync(parse: bool = True) -> int:
     from placement_tracker.db import Database
     from placement_tracker.sync import run_sync
     from placement_tracker.telegram import TelethonSource
@@ -229,4 +229,63 @@ async def _sync() -> int:
         result = await run_sync(TelethonSource(client), db, settings, trigger)
     finally:
         await client.disconnect()
+    if parse:
+        from placement_tracker.process import process_pending
+
+        try:
+            process_pending(db)
+        except Exception as e:  # parsing problems never lose fetched messages
+            log.error("parsing step failed: %s", err_name(e))
     return 0 if result.status in ("ok", "partial") else 1
+
+
+# ---------------------------------------------------------------------------
+# test-parse / reparse
+# ---------------------------------------------------------------------------
+
+
+def cmd_test_parse(args: argparse.Namespace) -> int:
+    import json
+    from datetime import UTC, datetime
+    from pathlib import Path
+
+    from placement_tracker.parser import parse_message
+
+    path = Path(args.file)
+    if not path.exists():
+        return _fail(f"no such file: {path}")
+    posted = datetime.fromisoformat(args.posted_at) if args.posted_at else datetime.now(UTC)
+    text = path.read_text(encoding="utf-8")
+    links = [
+        {"url": u if u.startswith("http") else f"https://{u}", "text": u, "source": "entity"}
+        for u in re.findall(r"(?:https?://|www\.|forms\.gle/)\S+", text)
+    ]
+    post = parse_message(text, posted_at=posted, links=links, known_companies=args.company or None)
+    print(json.dumps(post.to_dict(), indent=2, ensure_ascii=False, default=str))
+    return 0
+
+
+def _parse_since(value: str):
+    from datetime import UTC, datetime, timedelta
+
+    m = re.fullmatch(r"(\d+)([dh])", value.strip())
+    if not m:
+        raise ConfigError("--since must look like 30d or 12h")
+    n, unit = int(m.group(1)), m.group(2)
+    return datetime.now(UTC) - (timedelta(days=n) if unit == "d" else timedelta(hours=n))
+
+
+def cmd_reparse(args: argparse.Namespace) -> int:
+    setup_logging()
+    try:
+        since = _parse_since(args.since)
+        from placement_tracker.db import Database
+        from placement_tracker.process import process_pending
+
+        db = Database(get_settings(telegram=False, session=False))
+        n = db.reset_parse_status(since.isoformat())
+        log.info("marked %d messages for re-parsing", n)
+        process_pending(db, max_messages=max(n, 1))
+    except ConfigError as e:
+        return _fail(str(e))
+    return 0

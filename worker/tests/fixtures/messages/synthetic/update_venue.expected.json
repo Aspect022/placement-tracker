@@ -1,0 +1,10 @@
+{
+  "_input": {
+    "posted_at": "2026-12-01T10:00:00+05:30",
+    "known_companies": [
+      "Quanta Mobility"
+    ]
+  },
+  "kind": "update",
+  "company": "Quanta Mobility"
+}

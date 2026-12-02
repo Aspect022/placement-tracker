@@ -1,0 +1,18 @@
+{
+  "_input": {
+    "posted_at": "2026-12-01T10:00:00+05:30",
+    "attachments": [
+      {
+        "file_name": "Brightpath_OA_shortlist.xlsx",
+        "kind": "sheet"
+      }
+    ],
+    "known_companies": [
+      "Brightpath Software",
+      "Nimbus Analytics"
+    ]
+  },
+  "kind": "result",
+  "company": "Brightpath Software",
+  "round_label": "Online test"
+}

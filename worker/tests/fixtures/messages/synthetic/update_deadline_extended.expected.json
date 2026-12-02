@@ -1,0 +1,11 @@
+{
+  "_input": {
+    "posted_at": "2026-12-01T10:00:00+05:30",
+    "known_companies": [
+      "Nimbus Analytics"
+    ]
+  },
+  "kind": "update",
+  "company": "Nimbus Analytics",
+  "deadline": "2026-12-07T18:00:00+05:30"
+}

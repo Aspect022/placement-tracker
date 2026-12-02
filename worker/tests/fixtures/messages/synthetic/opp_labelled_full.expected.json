@@ -1,0 +1,38 @@
+{
+  "_input": {
+    "posted_at": "2026-12-01T10:00:00+05:30",
+    "links": [
+      {
+        "url": "https://forms.gle/synthetic01",
+        "text": "forms.gle/synthetic01",
+        "source": "entity"
+      }
+    ]
+  },
+  "kind": "opportunity",
+  "company": "Nimbus Analytics",
+  "role": "Associate Software Engineer",
+  "compensation": "6.5 LPA",
+  "location": "Bengaluru",
+  "min_cgpa": 7.0,
+  "min_tenth_pct": 60.0,
+  "min_twelfth_pct": 60.0,
+  "min_ug_pct": null,
+  "max_active_backlogs": 0,
+  "departments": [
+    "AIML",
+    "CSE",
+    "ECE",
+    "ISE"
+  ],
+  "batches": [
+    2026
+  ],
+  "deadline": "2026-12-05T23:59:00+05:30",
+  "links": [
+    {
+      "label": "Apply (Google Form)",
+      "url": "https://forms.gle/synthetic01"
+    }
+  ]
+}

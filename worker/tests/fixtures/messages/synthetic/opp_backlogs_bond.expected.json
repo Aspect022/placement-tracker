@@ -1,0 +1,22 @@
+{
+  "_input": {
+    "posted_at": "2026-12-01T10:00:00+05:30",
+    "links": [
+      {
+        "url": "https://forms.gle/synthetic14",
+        "text": "https://forms.gle/synthetic14",
+        "source": "entity"
+      }
+    ]
+  },
+  "kind": "opportunity",
+  "company": "Sigma Robotics",
+  "departments": [
+    "EEE",
+    "ME"
+  ],
+  "max_active_backlogs": 2,
+  "diploma_allowed": false,
+  "other_criteria": "2-year service bond applicable",
+  "deadline": "2026-12-09T17:00:00+05:30"
+}

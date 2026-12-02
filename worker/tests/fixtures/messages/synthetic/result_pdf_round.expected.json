@@ -1,0 +1,17 @@
+{
+  "_input": {
+    "posted_at": "2026-12-01T10:00:00+05:30",
+    "attachments": [
+      {
+        "file_name": "Brightpath_Tech_Round_Results.pdf",
+        "kind": "pdf"
+      }
+    ],
+    "known_companies": [
+      "Brightpath Software"
+    ]
+  },
+  "kind": "result",
+  "company": "Brightpath Software",
+  "round_label": "Technical round"
+}

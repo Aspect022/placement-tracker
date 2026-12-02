@@ -1,0 +1,20 @@
+{
+  "_input": {
+    "posted_at": "2026-12-01T10:00:00+05:30",
+    "links": [
+      {
+        "url": "https://zenlytics.example.com/careers",
+        "text": "https://zenlytics.example.com/careers",
+        "source": "entity"
+      }
+    ]
+  },
+  "kind": "opportunity",
+  "company": "Zenlytics",
+  "role": null,
+  "min_cgpa": null,
+  "departments": null,
+  "batches": null,
+  "max_active_backlogs": null,
+  "deadline": null
+}

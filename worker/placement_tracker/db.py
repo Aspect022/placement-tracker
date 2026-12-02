@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterable, Iterator
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from supabase import Client, create_client
@@ -123,6 +123,95 @@ class Database:
                 "upsert": "true",
             },
         )
+
+    # --- parsing ------------------------------------------------------------
+    def pending_messages(self, limit: int) -> list[dict[str, Any]]:
+        res = (
+            self.client.table("tg_messages")
+            .select("group_id,message_id,posted_at,text,links,reply_to_msg_id")
+            .eq("parse_status", "pending")
+            .order("posted_at")
+            .limit(limit)
+            .execute()
+        )
+        return res.data
+
+    def attachments_for(self, keys: list[tuple[int, int]]) -> dict[tuple[int, int], list[dict]]:
+        by_group: dict[int, list[int]] = {}
+        for gid, mid in keys:
+            by_group.setdefault(gid, []).append(mid)
+        out: dict[tuple[int, int], list[dict]] = {}
+        for gid, mids in by_group.items():
+            for batch in _chunks(mids):
+                res = (
+                    self.client.table("attachments")
+                    .select("group_id,message_id,file_name,kind")
+                    .eq("group_id", gid)
+                    .in_("message_id", batch)
+                    .execute()
+                )
+                for r in res.data:
+                    out.setdefault((int(r["group_id"]), int(r["message_id"])), []).append(r)
+        return out
+
+    def known_companies(self) -> list[str]:
+        since = datetime.now(UTC).replace(microsecond=0) - timedelta(days=365)
+        res = (
+            self.client.table("posts")
+            .select("company")
+            .not_.is_("company", "null")
+            .gte("posted_at", since.isoformat())
+            .limit(5000)
+            .execute()
+        )
+        return sorted({r["company"] for r in res.data if r["company"]})
+
+    def recent_opportunities(self, since_iso: str) -> list[dict[str, Any]]:
+        res = (
+            self.client.table("posts")
+            .select("id,group_id,message_id,company,role,posted_at,links,duplicate_of")
+            .eq("kind", "opportunity")
+            .gte("posted_at", since_iso)
+            .limit(5000)
+            .execute()
+        )
+        return res.data
+
+    def post_id_for(self, group_id: int, message_id: int) -> int | None:
+        res = (
+            self.client.table("posts")
+            .select("id")
+            .eq("group_id", group_id)
+            .eq("message_id", message_id)
+            .limit(1)
+            .execute()
+        )
+        return int(res.data[0]["id"]) if res.data else None
+
+    def upsert_post(self, row: dict[str, Any]) -> int:
+        res = self.client.table("posts").upsert(row, on_conflict="group_id,message_id").execute()
+        return int(res.data[0]["id"])
+
+    def delete_post(self, group_id: int, message_id: int) -> None:
+        self.client.table("posts").delete().eq("group_id", group_id).eq(
+            "message_id", message_id
+        ).execute()
+
+    def set_parse_status(self, group_id: int, message_id: int, status: str) -> None:
+        self.update_message(group_id, message_id, {"parse_status": status})
+
+    def reset_parse_status(self, since_iso: str) -> int:
+        res = (
+            self.client.table("tg_messages")
+            .update({"parse_status": "pending"})
+            .gte("posted_at", since_iso)
+            .execute()
+        )
+        return len(res.data)
+
+    def departments(self) -> dict[str, tuple[str, list[str]]]:
+        res = self.client.table("departments").select("code,name,aliases").execute()
+        return {r["code"]: (r["name"], list(r["aliases"] or [])) for r in res.data}
 
     # --- sync runs ----------------------------------------------------------
     def start_run(self, trigger: str) -> int:

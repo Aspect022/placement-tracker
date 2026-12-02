@@ -1,0 +1,33 @@
+{
+  "_input": {
+    "posted_at": "2026-12-01T10:00:00+05:30",
+    "links": [
+      {
+        "url": "https://unstop.com/synthetic09",
+        "text": "https://unstop.com/synthetic09",
+        "source": "entity"
+      }
+    ]
+  },
+  "kind": "opportunity",
+  "company": "TechNova Solutions",
+  "min_cgpa": 6.0,
+  "min_tenth_pct": 60.0,
+  "min_twelfth_pct": 60.0,
+  "min_ug_pct": null,
+  "departments": [
+    "CSE",
+    "ECE",
+    "EEE"
+  ],
+  "batches": [
+    2026
+  ],
+  "compensation": "4.5 LPA",
+  "links": [
+    {
+      "label": "Apply",
+      "url": "https://unstop.com/synthetic09"
+    }
+  ]
+}

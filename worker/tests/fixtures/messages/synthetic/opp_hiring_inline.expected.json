@@ -1,0 +1,39 @@
+{
+  "_input": {
+    "posted_at": "2026-12-01T10:00:00+05:30",
+    "links": [
+      {
+        "url": "https://careers.example.com/orbitron/get",
+        "text": "https://careers.example.com/orbitron/get",
+        "source": "entity"
+      }
+    ]
+  },
+  "kind": "opportunity",
+  "company": "Orbitron Systems",
+  "departments": [
+    "AE",
+    "AIDS",
+    "AIML",
+    "BT",
+    "CH",
+    "CSE",
+    "ECE",
+    "EEE",
+    "EIE",
+    "ETE",
+    "IEM",
+    "ISE",
+    "IT"
+  ],
+  "batches": [
+    2025,
+    2026
+  ],
+  "min_tenth_pct": 65.0,
+  "min_twelfth_pct": 65.0,
+  "min_ug_pct": 65.0,
+  "min_cgpa": null,
+  "compensation": "₹25,000 per month",
+  "deadline": "2026-12-08T23:59:00+05:30"
+}

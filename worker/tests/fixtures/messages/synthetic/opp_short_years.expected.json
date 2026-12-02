@@ -1,0 +1,18 @@
+{
+  "_input": {
+    "posted_at": "2026-12-01T10:00:00+05:30"
+  },
+  "kind": "opportunity",
+  "company": "Verdant Energy",
+  "role": "Graduate Engineer Trainee (Electrical)",
+  "departments": [
+    "ECE",
+    "EEE"
+  ],
+  "batches": [
+    2026,
+    2027
+  ],
+  "min_cgpa": 7.5,
+  "deadline": "2026-12-10T23:59:00+05:30"
+}

@@ -1,5 +1,81 @@
 @import "tailwindcss";
 
+/* One system: near-black base, white ink, green for "you can apply" and primary actions,
+   red only for "not eligible" and errors. Hierarchy comes from type and spacing, not colour. */
+@theme {
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --color-bg: #0a0b0b;
+  --color-surface: #121413;
+  --color-raised: #191c1a;
+  --color-line: #252927;
+  --color-line-strong: #343936;
+  --color-ink: #eceeed;
+  --color-muted: #8d9590;
+  --color-faint: #5f6762;
+  --color-green: #3fcf74;
+  --color-green-dim: #173a24;
+  --color-on-green: #04130a;
+  --color-red: #f0606a;
+  --color-red-dim: #3a181b;
+
+  --radius-card: 14px;
+  --radius-control: 10px;
+}
+
 :root {
-  color-scheme: light dark;
+  color-scheme: dark;
+}
+
+html {
+  background: var(--color-bg);
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-feature-settings: "ss01", "cv11";
+}
+
+::selection {
+  background: var(--color-green-dim);
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-green);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* Quiet motion only: a linked card lifts 2px, buttons press. Nothing animates on scroll. */
+.lift {
+  transition: transform 160ms ease, border-color 160ms ease, background-color 160ms ease;
+}
+.lift:hover {
+  transform: translateY(-2px);
+  border-color: var(--color-line-strong);
+}
+.press {
+  transition: transform 120ms ease, background-color 160ms ease, border-color 160ms ease, opacity 160ms ease;
+}
+.press:active {
+  transform: scale(0.98);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lift,
+  .press {
+    transition: none;
+  }
+  .lift:hover {
+    transform: none;
+  }
+  .press:active {
+    transform: none;
+  }
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
 }

@@ -70,7 +70,7 @@ _COMP = re.compile(
 _COMP_AMOUNT = re.compile(
     r"(?:₹|rs\.?|inr)?\s*\d[\d,]*(?:\.\d+)?\s*(?:-\s*\d[\d,]*(?:\.\d+)?\s*)?"
     r"(?:lpa|lakhs?(?:\s*per\s*annum)?|l\.p\.a|k\s*/\s*month|k per month|/\s*month|"
-    r"per month|pm\b)",
+    r"per month)",  # never bare "pm": "5:00 PM" is a time, not pay
     re.I,
 )
 _LOCATION = re.compile(

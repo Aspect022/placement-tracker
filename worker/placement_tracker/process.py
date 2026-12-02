@@ -24,6 +24,7 @@ class PostStore(Protocol):
     def upsert_post(self, row: dict[str, Any]) -> int: ...
     def delete_post(self, group_id: int, message_id: int) -> None: ...
     def set_parse_status(self, group_id: int, message_id: int, status: str) -> None: ...
+    def extend_deadline(self, post_id: int, deadline_iso: str) -> None: ...
     def departments(self) -> dict[str, tuple[str, list[str]]]: ...
 
 
@@ -131,6 +132,9 @@ def _process_one(store, r, files, known, opportunities, matcher, stats: ParseSta
         row["duplicate_of"] = None
 
     post_id = store.upsert_post(row)
+    if post.kind == "update" and row["parent_post_id"] and post.deadline:
+        # "Deadline extended till 8 Dec": the drive card should show the new date.
+        store.extend_deadline(int(row["parent_post_id"]), post.deadline.isoformat())
     store.set_parse_status(gid, mid, "parsed")
     stats.parsed += 1
     if post.kind == "unsorted":

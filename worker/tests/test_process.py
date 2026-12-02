@@ -52,6 +52,11 @@ class FakePostStore:
     def departments(self):
         return {}
 
+    def extend_deadline(self, post_id, deadline_iso):
+        for p in self.posts.values():
+            if p["id"] == post_id and (p["deadline"] is None or p["deadline"] < deadline_iso):
+                p["deadline"] = deadline_iso
+
 
 def msg(gid, mid, text, minutes=0, **kw):
     return {
@@ -87,6 +92,22 @@ def test_update_links_to_drive_by_company():
     assert drive["kind"] == "opportunity" and update["kind"] == "update"
     assert update["parent_post_id"] == drive["id"]
     assert store.messages[(-1, 11)]["parse_status"] == "parsed"
+
+
+def test_extended_deadline_moves_the_drive_deadline():
+    store = FakePostStore(
+        [
+            msg(-1, 10, DRIVE, links=FORM),
+            msg(
+                -1,
+                11,
+                "Deadline extended! Nimbus Analytics registration open till 8th Dec 2026",
+                minutes=60,
+            ),
+        ]
+    )
+    process_pending(store)
+    assert store.posts[(-1, 10)]["deadline"].startswith("2026-12-08T23:59")
 
 
 def test_reply_to_wins_over_company_match():

@@ -227,6 +227,12 @@ async def _sync(parse: bool = True) -> int:
     try:
         await client.get_dialogs()  # entity cache for get_input_entity(group id)
         result = await run_sync(TelethonSource(client), db, settings, trigger)
+        from placement_tracker.members import sync_members
+
+        try:
+            await sync_members(client, db, settings.member_sync_hours)
+        except Exception as e:
+            log.error("member sync failed: %s", err_name(e))
     finally:
         await client.disconnect()
     if parse:
@@ -273,6 +279,92 @@ def _parse_since(value: str):
         raise ConfigError("--since must look like 30d or 12h")
     n, unit = int(m.group(1)), m.group(2)
     return datetime.now(UTC) - (timedelta(days=n) if unit == "d" else timedelta(hours=n))
+
+
+def cmd_set_access_code(args: argparse.Namespace) -> int:
+    from placement_tracker.db import Database
+
+    try:
+        db = Database(get_settings(telegram=False, session=False))
+    except ConfigError as e:
+        return _fail(str(e))
+    group = db.group_by_slug(args.slug)
+    if group is None:
+        return _fail(f"no group with slug '{args.slug}'")
+    if args.clear:
+        db.set_access_code(int(group["id"]), None)
+        print(f"Access code removed for '{args.slug}'.")
+        return 0
+    code = getpass.getpass("New access code (letters/digits, shown to students in the channel): ")
+    if len(code.strip()) < 6:
+        return _fail("use at least 6 characters")
+    db.set_access_code(int(group["id"]), code)
+    print(f"Access code set for '{args.slug}'. Post it inside that channel; it is stored hashed.")
+    return 0
+
+
+DEMO_GROUP_ID = -999000000001
+DEMO_SLUG = "demo"
+
+
+def cmd_demo_data(args: argparse.Namespace) -> int:
+    """Load/remove a clearly-labelled demo group built from the SYNTHETIC parser fixtures."""
+    import json
+    from datetime import UTC, datetime, timedelta
+    from pathlib import Path
+
+    from placement_tracker.db import Database
+    from placement_tracker.process import process_pending
+
+    setup_logging()
+    try:
+        db = Database(get_settings(telegram=False, session=False))
+    except ConfigError as e:
+        return _fail(str(e))
+
+    if args.action == "remove":
+        db.delete_group(DEMO_GROUP_ID)
+        print("Demo group and everything in it removed.")
+        return 0
+
+    db.upsert_group(
+        {
+            "id": DEMO_GROUP_ID,
+            "slug": DEMO_SLUG,
+            "title": "Demo group (synthetic data)",
+            "group_type": "college",
+            "chat_kind": "supergroup",
+            "is_channel": False,
+            "require_membership": False,
+            "members_visible": False,
+            "enabled": True,
+        }
+    )
+    fixtures = (
+        Path(__file__).resolve().parent.parent / "tests" / "fixtures" / "messages" / "synthetic"
+    )
+    now = datetime.now(UTC)
+    for i, path in enumerate(sorted(fixtures.glob("*.txt")), start=1):
+        meta = json.loads(path.with_suffix("").with_suffix(".expected.json").read_text("utf-8"))
+        if path.name.startswith("noise"):
+            continue
+        db.upsert_message(
+            {
+                "group_id": DEMO_GROUP_ID,
+                "message_id": i,
+                "posted_at": (now - timedelta(hours=40 - 2 * i)).isoformat(),
+                "text": path.read_text(encoding="utf-8"),
+                "links": meta["_input"].get("links", []),
+                "media_kind": None,
+                "link": None,
+                "parse_status": "pending",
+            }
+        )
+    process_pending(db)
+    print(
+        "Demo group loaded. Remove it any time with: python -m placement_tracker demo-data remove"
+    )
+    return 0
 
 
 def cmd_reparse(args: argparse.Namespace) -> int:

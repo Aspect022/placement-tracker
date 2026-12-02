@@ -42,6 +42,15 @@ def build_parser() -> argparse.ArgumentParser:
 
     rp = sub.add_parser("reparse", help="Re-run the parser on stored messages after rules improve")
     rp.add_argument("--since", default="30d", help="How far back, e.g. 30d, 12h (default 30d)")
+
+    ac = sub.add_parser(
+        "set-access-code", help="Protect a group whose members can't be listed with a join code"
+    )
+    ac.add_argument("slug")
+    ac.add_argument("--clear", action="store_true", help="Remove the code")
+
+    dd = sub.add_parser("demo-data", help="Load or remove a demo group made of synthetic messages")
+    dd.add_argument("action", choices=["load", "remove"])
     return p
 
 
@@ -56,6 +65,8 @@ def main(argv: list[str] | None = None) -> int:
         "sync": cli.cmd_sync,
         "test-parse": cli.cmd_test_parse,
         "reparse": cli.cmd_reparse,
+        "set-access-code": cli.cmd_set_access_code,
+        "demo-data": cli.cmd_demo_data,
     }[args.command]
     return handler(args)
 

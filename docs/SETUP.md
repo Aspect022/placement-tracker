@@ -10,9 +10,10 @@ You will create (all free):
 | A Telegram **API app** (my.telegram.org) | `api_id` / `api_hash` for the reader |
 | A **Supabase** project | Database, login, file storage |
 | A **GitHub** repo with Actions secrets | Runs the sync every 30 minutes |
-| A **Google OAuth** client *(later)* | "Sign in with Google" |
-| A Telegram **login bot** *(later)* | Students prove which groups they're in |
-| A **Vercel** project *(later)* | Hosts the website |
+| A Telegram **login bot** | "Log in with Telegram", which also proves which groups a student is in |
+| A **Vercel** project | Hosts the website |
+
+Students don't set anything up. They open the website and log in with Telegram.
 
 ---
 
@@ -123,8 +124,50 @@ Notes:
 - GitHub **pauses scheduled workflows after 60 days without repo activity**. Push a commit occasionally, or set up a free external cron (e.g. cron-job.org) that calls the workflow-dispatch API.
 - If the sync starts failing with `SessionNotAuthorized`, Telegram ended the reader session. Run `login` again and update the `TG_SESSION` secret.
 
-## 6. Google sign-in *(later, Phase 3)*
+## 6. Lock down Supabase sign-ups (important)
 
-## 7. Telegram login bot *(later, Phase 3)*
+Students sign in **only** with Telegram. The website creates their account on the server after checking Telegram's signature. Turn off every other way to create an account:
 
-## 8. Vercel *(later, Phase 3)*
+- Supabase → **Authentication → Sign In / Providers**: switch **"Allow new users to sign up"** off. The site's own Telegram flow keeps working, because it uses the admin API.
+- Leave other providers (Google, GitHub…) off for this project.
+
+The database refuses group joins from accounts without a verified Telegram id either way. This setting just keeps stray accounts out.
+
+## 7. Telegram login bot and the website
+
+Follow [TELEGRAM.md](TELEGRAM.md) section A (create the bot) and section C (deploy to Vercel, then `/setdomain`).
+
+Vercel environment variables (Project → Settings → Environment Variables). Use the same names as `web/.env.example`:
+
+| Variable | Value |
+|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | Project URL |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | anon / publishable key |
+| `SUPABASE_SERVICE_ROLE_KEY` | service_role / secret key (server only) |
+| `TELEGRAM_BOT_TOKEN` | from @BotFather (server only) |
+| `NEXT_PUBLIC_TELEGRAM_BOT_USERNAME` | bot username without `@` |
+
+Never set `DEV_LOGIN` on Vercel. It's ignored in production builds anyway.
+
+## 8. Groups that are channels
+
+Broadcast channels hide their member list, so the site can't check membership. For each channel, either:
+
+- make the reader account a channel **admin with every permission off**, then run `add-group` again (it should say `members visible: yes`); or
+- protect it with a join code that only members can see: post a code inside the channel, then run
+  ```powershell
+  python -m placement_tracker set-access-code <slug>
+  ```
+  and type the code. It's stored hashed. Students enter it once on the Groups page. Change it with the same command, or remove it with `--clear`.
+
+## 9. Testing locally
+
+```powershell
+cd web
+Copy-Item .env.example .env.local   # fill the Supabase values; set DEV_LOGIN=1
+npm install
+npm run dev                         # http://localhost:3000 -> "Sign in as test student"
+```
+
+- `python -m placement_tracker demo-data load` adds a **"Demo group (synthetic data)"** built from invented messages, so you can try the feed before real messages sync. Remove it with `demo-data remove`.
+- `npm run rls-check` runs the security checks against your Supabase project. It creates two temporary accounts and a test group, checks that a non-member can't read anything, and deletes them again.

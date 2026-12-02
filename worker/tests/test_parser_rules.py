@@ -14,6 +14,7 @@ from placement_tracker.parser.criteria import (
 )
 from placement_tracker.parser.dates import parse_deadline
 from placement_tracker.parser.departments import build_matcher
+from placement_tracker.parser.fields import parse_compensation
 from placement_tracker.parser.links import label_for
 
 IST = ZoneInfo("Asia/Kolkata")
@@ -135,6 +136,22 @@ POSTED = datetime(2026, 12, 1, 10, 0, tzinfo=IST)
 )
 def test_deadline(text, posted, expected):
     assert parse_deadline(text, posted) == expected
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("CTC: 6.5 LPA", "6.5 LPA"),
+        ("Stipend: 30k/month", "30k/month"),
+        ("Offer of 12 LPA for the role", "12 LPA"),
+        ("₹25,000 per month during training", "₹25,000 per month"),
+        # bug found in the demo: a time like "5:00 PM" is not pay
+        ("Deadline: Dec 9, 2026 5:00 PM", None),
+        ("Reporting at 9 PM sharp", None),
+    ],
+)
+def test_compensation(text, expected):
+    assert parse_compensation(text) == expected
 
 
 @pytest.mark.parametrize(

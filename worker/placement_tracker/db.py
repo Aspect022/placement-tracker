@@ -197,6 +197,12 @@ class Database:
             "message_id", message_id
         ).execute()
 
+    def extend_deadline(self, post_id: int, deadline_iso: str) -> None:
+        """Move a drive's deadline later (never earlier) when an update extends it."""
+        self.client.table("posts").update({"deadline": deadline_iso}).eq("id", post_id).or_(
+            f"deadline.is.null,deadline.lt.{deadline_iso}"
+        ).execute()
+
     def set_parse_status(self, group_id: int, message_id: int, status: str) -> None:
         self.update_message(group_id, message_id, {"parse_status": status})
 
@@ -212,6 +218,40 @@ class Database:
     def departments(self) -> dict[str, tuple[str, list[str]]]:
         res = self.client.table("departments").select("code,name,aliases").execute()
         return {r["code"]: (r["name"], list(r["aliases"] or [])) for r in res.data}
+
+    # --- members & access -----------------------------------------------------
+    def groups_needing_member_sync(self, hours: int) -> list[dict[str, Any]]:
+        cutoff = datetime.now(UTC) - timedelta(hours=hours)
+        res = (
+            self.client.table("tg_groups")
+            .select("id,slug,members_synced_at")
+            .eq("enabled", True)
+            .eq("require_membership", True)
+            .or_(f"members_synced_at.is.null,members_synced_at.lt.{cutoff.isoformat()}")
+            .execute()
+        )
+        return res.data
+
+    def replace_group_members(self, group_id: int, member_ids: list[int]) -> int:
+        res = self.client.rpc(
+            "replace_group_members", {"gid": group_id, "member_ids": member_ids}
+        ).execute()
+        return int(res.data or 0)
+
+    def set_members_visible(self, group_id: int, visible: bool) -> None:
+        self.client.table("tg_groups").update(
+            {"members_visible": visible, "members_synced_at": now_iso()}
+        ).eq("id", group_id).execute()
+
+    def group_by_slug(self, slug: str) -> dict[str, Any] | None:
+        res = self.client.table("tg_groups").select("*").eq("slug", slug).limit(1).execute()
+        return res.data[0] if res.data else None
+
+    def set_access_code(self, group_id: int, code: str | None) -> None:
+        self.client.rpc("set_group_access_code", {"gid": group_id, "code": code}).execute()
+
+    def delete_group(self, group_id: int) -> None:
+        self.client.table("tg_groups").delete().eq("id", group_id).execute()
 
     # --- sync runs ----------------------------------------------------------
     def start_run(self, trigger: str) -> int:

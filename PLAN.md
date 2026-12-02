@@ -571,6 +571,14 @@ Each phase ends with working, tested, committed and pushed code.
 
 - **MVP first.** The first release is: Google login → profile → link Telegram + choose groups → synced feed with **Eligible**, **Not eligible** and **Applied** sections (plus Unsorted). A card opens a detail view with every link/document and an **"I applied"** button. Shortlists, the tracker funnel and external groups come after the MVP.
 - **No email-domain restriction** on signup. Access to placement data is gated by **Telegram membership verification** instead (only registered students are added to the groups), so membership checks are part of the MVP.
+- **Students only use the website; nobody but the deployer forks or sets anything up.** `docs/SETUP.md` is for the one person running an instance.
+- **Telegram is the only login (replaces Google sign-in).** One click on "Log in with Telegram" both signs the student in and proves their Telegram id, so the groups they belong to appear straight away. How:
+  1. The Telegram Login Widget posts the signed payload to `/api/telegram/callback`, which verifies the HMAC and `auth_date` (< 24 h) server-side.
+  2. Using the service role, the server finds or creates the Supabase Auth user for that Telegram id (synthetic, non-deliverable email `tg-<id>@telegram.invalid`, `email_confirm: true`) and sets `profiles.telegram_user_id`. This is the only way that column is set.
+  3. It mints a session with `auth.admin.generateLink({type: 'magiclink'})` and immediately exchanges the token with `auth.verifyOtp` on the server, which sets the session cookies. No email is ever sent.
+  4. **Supabase Auth → "Allow new users to sign up" is turned off**, so accounts can only be created by that route (the admin API still works).
+  - Telegram's widget only gives the user's id/name, not their chat list. "Their groups appear" works by matching that id against the member lists the reader account syncs.
+- **Broadcast channels hide their members.** For a source that is a channel, either (a) make the reader account a channel admin so members can be listed, or (b) mark it `require_membership = false` and protect it with an **access code** posted inside the channel (only members can read it; stored hashed in `app_settings`, rotated when needed). Decided per source once `list-chats` shows what each one is.
 - **No CGPA → % formula** for our college. `ug_percent_formula` stays empty, so UG-% criteria show as `check`.
 - **Photos are uploaded** to Storage too (drive posters are often images), within `MAX_ATTACHMENT_MB`.
 - **Public CI logs:** the worker logs only counts, ids and error types. No message text, file names or sender names.

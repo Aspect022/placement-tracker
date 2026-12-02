@@ -54,8 +54,8 @@ Two separate Telegram things are needed. Neither is needed by students; only the
    - If the page only says "ERROR", that's a known my.telegram.org issue. Try another browser, turn off VPN/ad-blocker, or try again later.
 4. Put them in `worker\.env`:
    ```
-   TG_API_ID=1234567
-   TG_API_HASH=0123456789abcdef0123456789abcdef
+   TG_API_ID=<the number shown as App api_id>
+   TG_API_HASH=<the 32-character App api_hash>
    ```
 5. Log the reader in and add the groups (PowerShell, from the project folder):
    ```powershell

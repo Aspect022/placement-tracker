@@ -1,0 +1,2 @@
+-- College-specific seed data (departments, settings).
+-- Filled in once the department list and aliases are confirmed.

@@ -1,0 +1,22 @@
+[project]
+name = "placement-tracker-worker"
+version = "0.1.0"
+description = "Syncs placement messages from Telegram into Supabase and parses them."
+requires-python = ">=3.12"
+license = "MIT"
+# Runtime dependencies are pinned in requirements.txt (installed by CI and the sync workflow).
+
+[tool.setuptools.packages.find]
+include = ["placement_tracker*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM"]

@@ -1,0 +1,4 @@
+# Runtime dependencies (exact pins). Check for patches with: pip index versions <pkg>
+telethon==1.46.0
+supabase==2.34.1
+python-dotenv==1.2.4

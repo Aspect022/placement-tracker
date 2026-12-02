@@ -1,4 +1,4 @@
-# Placement Tracker
+?# Placement Tracker
 
 One website where students see every placement message from their college Telegram groups, already sorted into **"you can apply"** and **"you can't apply"**, with the form links and documents attached.
 
@@ -13,7 +13,7 @@ Stack: Python worker (Telethon) · Supabase (Postgres + RLS, Auth, Storage) · N
 > | Phase | State |
 > |---|---|
 > | 0. Scaffold | done |
-> | 1. Read Telegram | in progress |
+> | 1. Read Telegram | done (awaiting first real run) |
 > | 2. Parser | not started |
 > | 3. Website MVP | not started |
 
@@ -37,6 +37,7 @@ py -3.12 -m venv .venv          # or any Python >= 3.12
 .venv\Scripts\Activate.ps1
 pip install -r requirements-dev.txt
 pytest
+python -m placement_tracker --help
 
 # website
 cd ..\web

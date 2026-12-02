@@ -1,0 +1,64 @@
+name: Sync
+
+# Reads new Telegram messages into Supabase.
+# Logs are PUBLIC on public repos: the worker only prints counts, ids and error types.
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"   # GitHub may run this 5-15 min late at busy times
+  workflow_dispatch:          # "Run workflow" button, and the website's "Sync now"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: worker
+    env:
+      TG_API_ID: ${{ secrets.TG_API_ID }}
+      TG_API_HASH: ${{ secrets.TG_API_HASH }}
+      TG_SESSION: ${{ secrets.TG_SESSION }}
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      # Optional tuning via Settings -> Secrets and variables -> Actions -> Variables
+      INITIAL_BACKFILL_DAYS: ${{ vars.INITIAL_BACKFILL_DAYS }}
+      MAX_MESSAGES_PER_RUN: ${{ vars.MAX_MESSAGES_PER_RUN }}
+      MAX_ATTACHMENT_MB: ${{ vars.MAX_ATTACHMENT_MB }}
+      EDIT_RECHECK_DAYS: ${{ vars.EDIT_RECHECK_DAYS }}
+    steps:
+      - name: Check secrets are configured
+        id: check
+        working-directory: ${{ github.workspace }}
+        run: |
+          if [ -z "$TG_SESSION" ] || [ -z "$SUPABASE_URL" ]; then
+            echo "::notice::Sync secrets are not set (see docs/SETUP.md); skipping."
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v7
+        if: steps.check.outputs.configured == 'true'
+
+      - uses: actions/setup-python@v7
+        if: steps.check.outputs.configured == 'true'
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: worker/requirements.txt
+
+      - name: Install
+        if: steps.check.outputs.configured == 'true'
+        run: pip install -r requirements.txt
+
+      - name: Sync
+        if: steps.check.outputs.configured == 'true'
+        run: python -m placement_tracker sync

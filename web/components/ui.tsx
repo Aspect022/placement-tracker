@@ -18,6 +18,21 @@ export function Dot({ tone }: { tone: "green" | "red" | "muted" }) {
   return <span aria-hidden className={`inline-block size-2 shrink-0 rounded-full ${c}`} />;
 }
 
+/** Company initials in a quiet tile: gives every card an anchor without logos or colour. */
+export function Monogram({ name, size = "md" }: { name: string; size?: "md" | "lg" }) {
+  const words = name
+    .replace(/[^\p{L}\p{N}& ]/gu, " ")
+    .split(/\s+/)
+    .filter((w) => w && !/^(pvt|ltd|limited|inc|the|and|&)$/i.test(w));
+  const initials = (words.length > 1 ? words[0][0] + words[1][0] : (words[0] ?? "?").slice(0, 2)).toUpperCase();
+  const dims = size === "lg" ? "size-12 text-[16px] rounded-[12px]" : "size-10 text-[14px] rounded-[10px]";
+  return (
+    <span aria-hidden className={`${dims} flex shrink-0 items-center justify-center border border-line bg-raised font-semibold tracking-tight text-muted`}>
+      {initials}
+    </span>
+  );
+}
+
 export function SectionTitle({ children, aside }: { children: ReactNode; aside?: ReactNode }) {
   return (
     <div className="mb-3 flex items-baseline justify-between gap-4">

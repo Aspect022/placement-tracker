@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { deleteAccount } from "@/app/actions";
 import { ProfileForm } from "@/components/ProfileForm";
-import { btnSecondary, card, input, SectionTitle } from "@/components/ui";
+import { btnSecondary, card, Dot, input, SectionTitle } from "@/components/ui";
 import { getDepartments, requireStudent } from "@/lib/data";
 
 export const metadata: Metadata = { title: "Profile" };
@@ -10,6 +10,10 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
   const profile = await requireStudent();
   const departments = await getDepartments();
   const sp = await searchParams;
+  const missing = [
+    profile.tenth_pct === null ? "10th %" : null,
+    profile.twelfth_pct === null ? "12th / diploma %" : null,
+  ].filter(Boolean) as string[];
 
   return (
     <div className="space-y-10">
@@ -17,6 +21,18 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
         <h1 className="text-[26px] font-semibold tracking-[-0.02em]">Profile</h1>
         <p className="mt-2 text-[15px] text-muted">Eligibility updates as soon as you save.</p>
       </div>
+
+      {missing.length ? (
+        <p className={`${card} flex gap-3 px-4 py-3 text-[14px] text-ink/90`}>
+          <span className="flex h-5 items-center">
+            <Dot tone="muted" />
+          </span>
+          <span>
+            Add your {missing.join(" and ")} so every drive can be checked. Until then, drives that ask for it show as
+            &ldquo;likely eligible&rdquo;.
+          </span>
+        </p>
+      ) : null}
 
       <section className={`${card} p-4 sm:p-6`}>
         <ProfileForm profile={profile} departments={departments} submitLabel="Save changes" />

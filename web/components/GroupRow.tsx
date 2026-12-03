@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { joinGroup, leaveGroup, type FormState } from "@/app/actions";
-import { btnPrimary, btnSecondary, input } from "@/components/ui";
+import { btnPrimary, btnSecondary, input, Monogram } from "@/components/ui";
 import type { GroupRow as Group } from "@/lib/data";
 
 function describe(g: Group): string {
@@ -21,9 +21,12 @@ export function GroupRow({ group: g }: { group: Group }) {
   return (
     <li className="px-4 py-3">
       <div className="flex items-center justify-between gap-4">
-        <div className="min-w-0">
-          <p className="truncate text-[15px] font-medium">{g.title}</p>
-          <p className="text-[13px] text-muted">{describe(g)}</p>
+        <div className="flex min-w-0 items-center gap-3">
+          <Monogram name={g.title} />
+          <div className="min-w-0">
+            <p className="truncate text-[15px] font-medium">{g.title}</p>
+            <p className="text-[13px] text-muted">{describe(g)}</p>
+          </div>
         </div>
         {g.subscribed ? (
           <form action={leaveGroup}>

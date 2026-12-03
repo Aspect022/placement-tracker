@@ -4,6 +4,8 @@ const nextConfig: NextConfig = {
   // Lint runs separately; keep builds independent of ESLint.
   eslint: { ignoreDuringBuilds: true },
   poweredByHeader: false,
+  // The dev badge sits on top of the phone navigation bar.
+  devIndicators: false,
   async headers() {
     return [
       {

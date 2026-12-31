@@ -252,7 +252,9 @@ async def sync_group(
 # ---------------------------------------------------------------------------
 
 
-async def run_sync(source: Source, store: Store, settings: Settings, trigger: str) -> RunResult:
+async def run_sync(
+    source: Source, store: Store, settings: Settings, trigger: str, now: datetime | None = None
+) -> RunResult:
     run_id = store.start_run(trigger)
     totals = GroupStats()
     ok = failed = 0
@@ -263,7 +265,7 @@ async def run_sync(source: Source, store: Store, settings: Settings, trigger: st
 
     for group in groups:
         try:
-            s = await sync_group(source, store, settings, group)
+            s = await sync_group(source, store, settings, group, now)
         except FloodWaitError as e:
             failed += 1
             error = f"FloodWait {e.seconds}s"

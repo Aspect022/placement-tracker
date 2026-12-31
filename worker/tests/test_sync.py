@@ -3,16 +3,20 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
+from functools import partial
 
 import pytest
 from telethon.errors import FloodWaitError
 
+from placement_tracker import sync
 from placement_tracker.config import Settings
 from placement_tracker.models import Group, Link, MediaInfo, RawMessage
-from placement_tracker.sync import run_sync, safe_file_name, storage_path, sync_group
+from placement_tracker.sync import safe_file_name, storage_path, sync_group
 from placement_tracker.telegram import merge_albums
 
 NOW = datetime(2026, 12, 2, 12, 0, tzinfo=UTC)
+# The fixtures have fixed dates, so the clock must be fixed too.
+run_sync = partial(sync.run_sync, now=NOW)
 GID = -1001234567890
 
 

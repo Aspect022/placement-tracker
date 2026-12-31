@@ -2,6 +2,8 @@
 
 One website where students see every placement message from their college Telegram groups, already sorted into **"you can apply"** and **"you can't apply"**, with the form links and documents attached.
 
+![Home page: each drive shows whether the student is eligible, and why](docs/images/home.png)
+
 - A shared **reader** Telegram account syncs the placement groups every 30 minutes (GitHub Actions).
 - A **rule-based parser** (no AI, no API keys) pulls out company, role, deadline, links and eligibility criteria. Anything unclear goes to an *Unsorted* section instead of being guessed.
 - Students **log in with Telegram** (which also proves which groups they're in), fill in their profile once, and get a feed split into **Eligible**, **Not eligible** and **Applied**, each with the exact reason ("Needs CGPA 8 or more (you: 7.6)").
@@ -16,6 +18,7 @@ Stack: Python worker (Telethon) · Supabase (Postgres + RLS, Auth, Storage) · N
 > | 1. Read Telegram | done (awaiting first real run) |
 > | 2. Parser | done on synthetic fixtures; tuning on real messages next |
 > | 3. Website MVP | done (Telegram login, profile, groups, feed, applied list) |
+> | 4. Shortlists from Excel and PDF | next |
 
 ## Repository layout
 

@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
 import { evaluate, type Evaluation, type PostCriteria, type UgFormula } from "@/lib/eligibility";
+import { hasSupabase } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 
 export interface Profile {
@@ -60,6 +61,7 @@ const POST_COLUMNS =
   "other_criteria,tg_groups(title,slug)";
 
 export const getUser = cache(async () => {
+  if (!hasSupabase) return null;
   const supabase = await createClient();
   const { data } = await supabase.auth.getUser();
   return data.user;

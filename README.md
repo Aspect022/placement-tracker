@@ -2,6 +2,8 @@
 
 One website where students see every placement message from their college Telegram groups, already sorted into **"you can apply"** and **"you can't apply"**, with the form links and documents attached.
 
+[![Watch the demo](docs/cover.webp)](https://github.com/Aspect022/placement-tracker/releases/tag/demo-video)
+
 ![Home page: each drive shows whether the student is eligible, and why](docs/images/home.png)
 
 - A shared **reader** Telegram account syncs the placement groups every 30 minutes (GitHub Actions).

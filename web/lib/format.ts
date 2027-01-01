@@ -1,4 +1,5 @@
 const IST = "Asia/Kolkata";
+const IST_OFFSET_MS = 5.5 * 3_600_000;
 
 export function timeAgo(iso: string | null | undefined, now = Date.now()): string {
   if (!iso) return "never";
@@ -29,11 +30,12 @@ export function deadlineLabel(iso: string | null, now = Date.now()): { text: str
   const fmtDay = (opts: Intl.DateTimeFormatOptions) =>
     new Intl.DateTimeFormat("en-IN", { timeZone: IST, ...opts }).format(new Date(iso));
   if (t < now) return { text: `Closed ${fmtDay({ day: "numeric", month: "short" })}`, tone: "past" };
-  const hours = (t - now) / 3_600_000;
-  const sameDay = fmtDay({ dateStyle: "short" }) === new Intl.DateTimeFormat("en-IN", { timeZone: IST, dateStyle: "short" }).format(new Date(now));
-  if (sameDay) return { text: `Closes today, ${fmtDay({ hour: "numeric", minute: "2-digit" })}`, tone: "soon" };
-  if (hours < 48) return { text: `Closes tomorrow, ${fmtDay({ hour: "numeric", minute: "2-digit" })}`, tone: "soon" };
-  const days = Math.ceil(hours / 24);
+  // Calendar days in India, not blocks of 24 hours: on the 1st, the 7th is always 6 days away.
+  const day = (ms: number) => Math.floor((ms + IST_OFFSET_MS) / 86_400_000);
+  const days = day(t) - day(now);
+  const time = fmtDay({ hour: "numeric", minute: "2-digit" });
+  if (days === 0) return { text: `Closes today, ${time}`, tone: "soon" };
+  if (days === 1) return { text: `Closes tomorrow, ${time}`, tone: "soon" };
   if (days <= 7) return { text: `Closes in ${days} days`, tone: "later" };
   return { text: `Closes ${fmtDay({ day: "numeric", month: "short" })}`, tone: "later" };
 }
